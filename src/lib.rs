@@ -1,7 +1,9 @@
-//! Recipes, recipe lines, and ingredient requirements for [Laravel for Rust](https://crates.io/crates/laravel-rust).
+//! Recipes for [Laravel for Rust](https://crates.io/crates/laravel-rust).
 //!
-//! [`PisangAmbonServiceProvider`] registers the package's migrations. Register it in
-//! your application:
+//! The package stores versioned recipes (`pisang_recipes`), their lines
+//! (`pisang_recipe_lines`), and modifier effects (`pisang_modifier_effects`).
+//! [`Recipes`] creates versions, resolves the active version, and explodes a
+//! recipe into ingredient totals in base units.
 //!
 //! ```no_run
 //! use laravel::Application;
@@ -13,7 +15,34 @@
 //!     })
 //!     .create();
 //! ```
+//!
+//! ```no_run
+//! use pisangambon_laravel::{NewRecipe, NewRecipeLine, Recipes};
+//!
+//! async fn explode(recipes: Recipes) -> Result<(), pisangambon_laravel::PisangError> {
+//!     let recipe = recipes
+//!         .create_version(
+//!             NewRecipe::new("latte", "Latte", 1, 1, "pcs")
+//!                 .line(NewRecipeLine::new(2, 30, "ml")),
+//!         )
+//!         .await?;
+//!     recipes.activate(recipe.id).await?;
+//!
+//!     let explosion = recipes.explode(recipe.id, 2, &[], false).await?;
+//!     assert!(!explosion.lines.is_empty());
+//!
+//!     Ok(())
+//! }
+//! ```
 
+mod error;
+mod models;
 mod provider;
+mod services;
+mod support;
 
+pub use error::{PisangError, PisangResult};
+pub use models::{ModifierEffect, Recipe, RecipeLine, Stage};
 pub use provider::PisangAmbonServiceProvider;
+pub use services::recipes::Recipes;
+pub use support::{Explosion, ExplosionLine, NewModifierEffect, NewRecipe, NewRecipeLine};
