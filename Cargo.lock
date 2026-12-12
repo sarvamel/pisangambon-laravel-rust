@@ -806,6 +806,8 @@ checksum = "1aaf95b3e5c8f23aa320147307562d361db0ae0d51242340f558153b4eb2439b"
 [[package]]
 name = "dukupalembang-laravel"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9b24518a9c4db6a3326c447e1c4b79933303425b4dab56eb13278de14d24fdcd"
 dependencies = [
  "laravel-rust",
  "serde",
@@ -2548,6 +2550,8 @@ dependencies = [
 [[package]]
 name = "nanasmadu-laravel"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cefe26ed4bd1a22a8b3b2f8ce7a224e4d86beef25427d30b91d88097d605ba01"
 dependencies = [
  "dukupalembang-laravel",
  "laravel-rust",
@@ -3149,6 +3153,8 @@ checksum = "ece8e78b2f38ec51c51f5d475df0a7187ba5111b2a28bdc761ee05b075d40a71"
 [[package]]
 name = "sawomatang-laravel"
 version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7004c352538832c95516f6a304223564b523d4863166054c9bffd59a88e3ad4f"
 dependencies = [
  "laravel-rust",
  "serde",
