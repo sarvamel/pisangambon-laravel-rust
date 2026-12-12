@@ -2,6 +2,7 @@
 
 mod create_version;
 mod explode;
+mod integration;
 mod resolve;
 
 /// Creates, activates, resolves, and explodes recipes.

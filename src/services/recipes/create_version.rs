@@ -169,7 +169,17 @@ impl Recipes {
         })
         .await;
 
-        unpack(outcome)
+        let recipe = unpack(outcome)?;
+
+        crate::events::RecipeActivated {
+            recipe_id: recipe.id,
+            product_item_id: recipe.product_item_id,
+            output_item_id: recipe.output_item_id,
+        }
+        .dispatch()
+        .await?;
+
+        Ok(recipe)
     }
 }
 

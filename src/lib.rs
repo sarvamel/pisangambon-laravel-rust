@@ -36,12 +36,16 @@
 //! ```
 
 mod error;
+mod events;
+mod integration;
 mod models;
 mod provider;
 mod services;
 mod support;
 
 pub use error::{PisangError, PisangResult};
+pub use events::RecipeActivated;
+pub use integration::{HasRecipe, RECIPE_COLUMN, RECIPE_TABLE, RecipeId, recipe_column};
 pub use models::{ModifierEffect, Recipe, RecipeLine, Stage};
 pub use provider::PisangAmbonServiceProvider;
 pub use services::recipes::Recipes;
