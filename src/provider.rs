@@ -4,9 +4,9 @@ use laravel::foundation::ServiceProvider;
 laravel::db::migrations!(fn package_migrations = "database/migrations");
 
 /// Registers the package's migrations.
-pub struct PisangAmbonServiceProvider;
+pub struct PisangambonServiceProvider;
 
-impl ServiceProvider for PisangAmbonServiceProvider {
+impl ServiceProvider for PisangambonServiceProvider {
     fn register(&self, app: &mut Registrar) {
         app.migrations().add(package_migrations());
 

@@ -1,12 +1,12 @@
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 
-use pisangambon_laravel::PisangAmbonServiceProvider;
+use pisangambon_laravel::PisangambonServiceProvider;
 
 pub(crate) fn configure() -> ApplicationBuilder {
     Application::configure()
         .with_providers(|providers| {
-            providers.add(PisangAmbonServiceProvider);
+            providers.add(PisangambonServiceProvider);
         })
         .with_routing(|routing, _| {
             routing.web(|route| {
