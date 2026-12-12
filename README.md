@@ -4,7 +4,7 @@ Package Laravel for Rust untuk resep berversi: baris bahan, efek modifier, dan
 ledakan kebutuhan bahan ke satuan dasar.
 
 - Crate: `pisangambon-laravel`
-- Provider: `PisangAmbonServiceProvider`
+- Provider: `PisangambonServiceProvider`
 - Target: Rust 1.99, edition 2024, `laravel-rust` 0.3.0
 
 ## Tipe

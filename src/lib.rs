@@ -7,11 +7,11 @@
 //!
 //! ```no_run
 //! use laravel::Application;
-//! use pisangambon_laravel::PisangAmbonServiceProvider;
+//! use pisangambon_laravel::PisangambonServiceProvider;
 //!
 //! let _app = Application::configure()
 //!     .with_providers(|providers| {
-//!         providers.add(PisangAmbonServiceProvider);
+//!         providers.add(PisangambonServiceProvider);
 //!     })
 //!     .create();
 //! ```
@@ -47,6 +47,6 @@ pub use error::{PisangError, PisangResult};
 pub use events::RecipeActivated;
 pub use integration::{HasRecipe, RECIPE_COLUMN, RECIPE_TABLE, RecipeId, recipe_column};
 pub use models::{ModifierEffect, Recipe, RecipeLine, Stage};
-pub use provider::PisangAmbonServiceProvider;
+pub use provider::PisangambonServiceProvider;
 pub use services::recipes::Recipes;
 pub use support::{Explosion, ExplosionLine, NewModifierEffect, NewRecipe, NewRecipeLine};
