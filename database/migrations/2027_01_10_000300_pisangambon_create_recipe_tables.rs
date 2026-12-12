@@ -3,7 +3,7 @@ use laravel::db::Transaction;
 /// Create the recipe tables.
 pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
-        .create("pisang_recipes", |table| {
+        .create("pisangambon_recipes", |table| {
             table.id();
             table.string("key").length(191).unique();
             table.string("name");
@@ -25,11 +25,11 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
         .await?;
 
     tx.schema()
-        .create("pisang_recipe_lines", |table| {
+        .create("pisangambon_recipe_lines", |table| {
             table.id();
             table
                 .foreign_id("recipe_id")
-                .references("pisang_recipes")
+                .references("pisangambon_recipes")
                 .cascade_on_delete();
             table.big_integer("item_id");
             table.big_integer("quantity");
@@ -44,11 +44,11 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
         .await?;
 
     tx.schema()
-        .create("pisang_modifier_effects", |table| {
+        .create("pisangambon_modifier_effects", |table| {
             table.id();
             table
                 .foreign_id("recipe_id")
-                .references("pisang_recipes")
+                .references("pisangambon_recipes")
                 .cascade_on_delete();
             table.big_integer("modifier_id");
             table.big_integer("item_id");

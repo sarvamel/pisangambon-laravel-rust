@@ -24,7 +24,7 @@ impl Stage {
 }
 
 /// A versioned recipe for a product item, optionally for one variant.
-#[model(table = "pisang_recipes")]
+#[model(table = "pisangambon_recipes")]
 pub struct Recipe {
     /// The primary key.
     pub id: i64,
@@ -60,7 +60,7 @@ pub struct Recipe {
 }
 
 /// One ingredient or preparation step of a recipe.
-#[model(table = "pisang_recipe_lines")]
+#[model(table = "pisangambon_recipe_lines")]
 pub struct RecipeLine {
     /// The primary key.
     pub id: i64,
@@ -83,7 +83,7 @@ pub struct RecipeLine {
 }
 
 /// A change to a recipe line caused by a modifier, such as an extra shot.
-#[model(table = "pisang_modifier_effects")]
+#[model(table = "pisangambon_modifier_effects")]
 pub struct ModifierEffect {
     /// The primary key.
     pub id: i64,

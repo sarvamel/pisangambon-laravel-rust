@@ -3,8 +3,8 @@
 `pisangambon-laravel` menyimpan resep berversi, baris bahan, dan efek modifier, lalu
 meledakkan resep menjadi total kebutuhan bahan dalam satuan dasar.
 
-Provider `PisangAmbonServiceProvider` mendaftarkan tiga tabel: `pisang_recipes`,
-`pisang_recipe_lines`, dan `pisang_modifier_effects`.
+Provider `PisangAmbonServiceProvider` mendaftarkan tiga tabel: `pisangambon_recipes`,
+`pisangambon_recipe_lines`, dan `pisangambon_modifier_effects`.
 
 ```rust
 use laravel::Application;

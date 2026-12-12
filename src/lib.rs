@@ -1,7 +1,7 @@
 //! Recipes for [Laravel for Rust](https://crates.io/crates/laravel-rust).
 //!
-//! The package stores versioned recipes (`pisang_recipes`), their lines
-//! (`pisang_recipe_lines`), and modifier effects (`pisang_modifier_effects`).
+//! The package stores versioned recipes (`pisangambon_recipes`), their lines
+//! (`pisangambon_recipe_lines`), and modifier effects (`pisangambon_modifier_effects`).
 //! [`Recipes`] creates versions, resolves the active version, and explodes a
 //! recipe into ingredient totals in base units.
 //!
