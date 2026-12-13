@@ -5,7 +5,7 @@ use laravel::time::Timestamp;
 use crate::error::{PisangError, PisangResult};
 use crate::models::{ModifierEffect, Recipe, RecipeLine};
 use crate::support::{NewRecipe, normalize_key, normalize_name, unit_code};
-use nanasmadu_laravel::{Catalog, Item, ItemId, Modifier};
+use nanasmadu_laravel::{Catalog, Item, ItemId, Modifier, ModifierId};
 
 use super::{Recipes, unpack};
 
@@ -65,14 +65,7 @@ impl Recipes {
 
             for effect in &input.modifier_effects {
                 item(effect.item_id).await?;
-                let exists = Modifier::query()
-                    .filter(Modifier::id.eq(effect.modifier_id))
-                    .exists()
-                    .await?;
-
-                if !exists {
-                    return Err(PisangError::ModifierNotFound(effect.modifier_id).into());
-                }
+                modifier(effect.modifier_id).await?;
             }
 
             let previous = Recipe::query()
@@ -189,4 +182,12 @@ pub(crate) async fn item(item_id: i64) -> PisangResult<Item> {
         .await
         .map_err(|error| PisangError::Database(error.into()))?
         .ok_or_else(|| PisangError::ItemNotFound(item_id.to_string()))
+}
+
+pub(crate) async fn modifier(modifier_id: i64) -> PisangResult<Modifier> {
+    Catalog::new()
+        .find_modifier_by_id(ModifierId::new(modifier_id))
+        .await
+        .map_err(|error| PisangError::Database(error.into()))?
+        .ok_or(PisangError::ModifierNotFound(modifier_id))
 }

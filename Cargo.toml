@@ -42,7 +42,7 @@ workspace = true
 laravel-rust = { version = "0.3.0", default-features = false, features = ["database"] }
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
-nanasmadu-laravel = "0.1.0"
+nanasmadu-laravel = "0.1.2"
 sawomatang-laravel = "0.1.0"
 
 # Applications choose their own driver. These features only let this crate
