@@ -5,7 +5,7 @@ use laravel::time::Timestamp;
 use crate::error::{PisangError, PisangResult};
 use crate::models::{ModifierEffect, Recipe, RecipeLine};
 use crate::support::{NewRecipe, normalize_key, normalize_name, unit_code};
-use nanasmadu_laravel::{Item, Modifier};
+use nanasmadu_laravel::{Catalog, Item, ItemId, Modifier};
 
 use super::{Recipes, unpack};
 
@@ -184,9 +184,9 @@ impl Recipes {
 }
 
 pub(crate) async fn item(item_id: i64) -> PisangResult<Item> {
-    Item::query()
-        .filter(Item::id.eq(item_id))
-        .first()
-        .await?
+    Catalog::new()
+        .find_item_by_id(ItemId::new(item_id))
+        .await
+        .map_err(|error| PisangError::Database(error.into()))?
         .ok_or_else(|| PisangError::ItemNotFound(item_id.to_string()))
 }
