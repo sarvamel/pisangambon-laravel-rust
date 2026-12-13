@@ -70,9 +70,11 @@ for line in explosion.lines {
 
 ## Instalasi
 
-Selama package belum dipublikasikan, gunakan path dependency ke direktori sibling:
+Crate tersedia di crates.io:
 
 ```toml
 [dependencies]
-pisangambon-laravel = { path = "../pisangambon-laravel-rust" }
+pisangambon-laravel = "0.1"
 ```
+
+Daftarkan `PisangambonServiceProvider` seperti di `docs/installation.md`.

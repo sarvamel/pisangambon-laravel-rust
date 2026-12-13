@@ -38,9 +38,11 @@ cargo clippy -p pisangambon-laravel --all-targets --features sqlite -- -D warnin
 
 ## Instalasi
 
-Selama package belum dipublikasikan, gunakan path dependency ke direktori sibling:
+Crate tersedia di crates.io:
 
 ```toml
 [dependencies]
-pisangambon-laravel = { path = "../pisangambon-laravel-rust" }
+pisangambon-laravel = "0.1"
 ```
+
+Daftarkan `PisangambonServiceProvider`; lihat `docs/installation.md` untuk langkah lengkap.
