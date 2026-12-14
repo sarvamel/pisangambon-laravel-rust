@@ -1,80 +1,106 @@
-# pisangambon-laravel
+# Introduction
 
-`pisangambon-laravel` menyimpan resep berversi, baris bahan, dan efek modifier, lalu
-meledakkan resep menjadi total kebutuhan bahan dalam satuan dasar.
+`pisangambon-laravel` stores versioned recipes for [Laravel for
+Rust](https://crates.io/crates/laravel-rust), their ingredient lines, and the effects a modifier
+has on those lines, then explodes a recipe into ingredient totals in each item's base unit.
 
-Provider `PisangambonServiceProvider` mendaftarkan tiga tabel: `pisangambon_recipes`,
-`pisangambon_recipe_lines`, dan `pisangambon_modifier_effects`.
+Package `pisangambon-laravel` `0.1.2`, commit `5e41fba`, Rust `1.99`, analyzed `2026-12-14`.
 
-```rust
-use laravel::Application;
-use pisangambon_laravel::PisangambonServiceProvider;
+## Who this is for
 
-let app = Application::configure()
-    .with_providers(|providers| {
-        providers.add(PisangambonServiceProvider);
-    })
-    .create();
-```
+Use the package when a point-of-sale or production application must answer "what does one order
+of this product consume?" and the answer has to be reproducible from stored data. The reader is
+expected to know Rust and the [`laravel-rust`](https://crates.io/crates/laravel-rust) `0.3.0`
+application builder.
 
-## Membuat dan mengaktifkan resep
+## The model
 
-```rust
-use pisangambon_laravel::{NewRecipe, NewRecipeLine, Recipes};
+- `Recipe`: one version of a recipe for a product item and an optional variant, stored in
+  `pisangambon_recipes` (`src/models/recipe.rs:5-38`).
+- `RecipeLine`: one ingredient or preparation step, stored in `pisangambon_recipe_lines`
+  (`src/models/recipe_line.rs:26-46`).
+- `ModifierEffect`: a quantity change on an item, triggered by a modifier, stored in
+  `pisangambon_modifier_effects` (`src/models/modifier_effect.rs:4-18`).
+- `Stage`: `Prep` or `Final`, the stage that consumes a line
+  (`src/models/recipe_line.rs:6-23`).
+- `Recipes`: `create_version`, `activate`, `find`, `find_by_key`, `lines`, `effects`, `resolve`,
+  `require`, `explode`, and three typed-ID helpers (`src/services/recipes/mod.rs:8-17`).
+- `NewRecipe`, `NewRecipeLine`, `NewModifierEffect`: input builders (`src/support/types/mod.rs:7-11`).
+- `Explosion`, `ExplosionLine`: the result of `explode` (`src/support/types/explosion.rs:3-11`,
+  `src/support/types/explosion_line.rs:1-12`).
+- `PisangError`: the single error type (`src/error.rs:4-93`).
+- `PisangambonServiceProvider`: registers the package migrations (`src/provider.rs:6-15`).
 
-let recipes = Recipes::new();
+The package owns no catalog data. Items, modifiers, and unit codes come from the sibling
+packages:
 
-let recipe = recipes
-    .create_version(
-        NewRecipe::new("latte", "Latte", 1, 1, "pcs")
-            .line(NewRecipeLine::new(2, 30, "ml"))
-            .line(NewRecipeLine::new(3, 150, "ml").waste_bps(500)),
-    )
-    .await?;
+- `nanasmadu-laravel` `0.1.2` for items and modifiers (`Cargo.toml:45`).
+- `sawomatang-laravel` `0.1.0` for unit conversion (`Cargo.toml:46`).
 
-recipes.activate(recipe.id).await?;
-```
+Recipes store numeric IDs and never copy a catalog row
+(`src/services/recipes/create_version.rs:179-193`). The dependency direction is one way: this
+package knows `nanasmadu-laravel` and `sawomatang-laravel`; neither sibling mentions this package.
 
-`output_item` default ke item produk. Versi baru untuk produk dan varian yang sama
-memakai nomor versi berikutnya dan tidak langsung aktif.
+## The rules
 
-## Meledakkan resep
+| Rule | Behavior | Source |
+| --- | --- | --- |
+| Keys are unique and stable | Trimmed, lowercased, 1–191 bytes, no whitespace, ASCII alphanumeric or `-_.:` | `src/support/normalize_key.rs:3-15` |
+| Versions increase per product and variant | One more than the highest existing version for the same `product_item_id` and `variant_id` | `src/services/recipes/create_version.rs:71-79` |
+| New versions start inactive | `create_version` writes `active = false` | `src/services/recipes/create_version.rs:91` |
+| One active version per product and variant | `activate` closes the previous active version and clears `effective_to` on the target | `src/services/recipes/create_version.rs:141-155` |
+| Resolution prefers a specific variant | A variant recipe beats a general one; then later `effective_from`, then higher `version` | `src/services/recipes/resolve.rs:47-64` |
+| Every total is in a base unit | Each line is converted to the item's base unit through `sawomatang` | `src/services/recipes/explode.rs:135-139` |
+| Sub-recipes stop at eight levels | A repeated recipe returns `RecipeCycle`; nesting more than eight levels below the root returns `TooDeep` | `src/services/recipes/explode.rs:92-112`, `src/services/recipes/explode.rs:141-178` |
+| A negative total is rejected | `NegativeExplosion` names the item | `src/services/recipes/explode.rs:59-61` |
+| Catalog IDs must exist | Items and modifiers are resolved at create time | `src/services/recipes/create_version.rs:59-69` |
 
-```rust
-use laravel::now;
+Quantities are `i64` integers. There is no stock, purchasing, sales, or cost data in this
+package.
 
-let explosion = recipes.explode(recipe.id, 2, &[], true).await?;
+## First call
 
-for line in explosion.lines {
-    println!("{}: {} {}", line.item_key, line.quantity, line.unit);
+```rust,no_run
+use pisangambon_laravel::{NewRecipe, NewRecipeLine, PisangResult, Recipes};
+
+async fn latte(product: i64, milk: i64) -> PisangResult<()> {
+    let recipes = Recipes::new();
+    let recipe = recipes
+        .create_version(
+            NewRecipe::new("latte", "Latte", product, 1, "pcs")
+                .line(NewRecipeLine::new(milk, 150, "ml")),
+        )
+        .await?;
+
+    recipes.activate(recipe.id).await?;
+
+    let explosion = recipes.explode(recipe.id, 2, &[], false).await?;
+    assert_eq!(explosion.lines[0].quantity, 300);
+
+    Ok(())
 }
 ```
 
-- `2` adalah jumlah output; setiap baris dikalikan `2 / output_quantity`.
-- Waste baris menambah kebutuhan: `waste_bps = 500` berarti 5 persen.
-- Yield resep membagi kebutuhan: `yield_bps = 9_500` berarti 95 persen hasil.
-- `expand_subrecipes = true` mengganti bahan yang punya resep aktif dengan baris
-  sub-resep, sampai kedalaman delapan. Siklus menghasilkan `PisangError::RecipeCycle`.
-- Modifier yang dipilih menambah atau mengurangi kuantitas bahan lewat
-  `NewModifierEffect`. Total negatif menghasilkan `PisangError::NegativeExplosion`.
+The example assumes the item IDs exist in the nanasmadu catalog and the migration ran. See
+[Installation](installation.md) for the setup and [Usage](usage.md) for the task recipes.
 
-## Aturan
+## When not to use it
 
-- Satu versi aktif per produk dan varian; aktivasi menutup versi sebelumnya.
-- Resolusi memilih varian spesifik lebih dulu, lalu `effective_from` terbaru.
-- `key` resep unik dan stabil; duplikat ditolak.
-- Semua kuantitas baris positif; `yield_bps` di `1..=10_000`, `waste_bps` di
-  `0..=10_000`.
-- Item dan modifier harus ada di nanasmadu saat resep dibuat.
-- Konversi satuan memakai item `base_unit` dari nanasmadu dan aturan sawomatang.
+- The application needs to price a recipe. This package counts quantities, not money.
+- The application needs inventory movements. Recipes describe requirements; they do not reserve
+  or deduct stock.
+- The application needs to edit recipes inline in a UI. There is no partial update method; every
+  change is a new version.
+- The application needs per-customer pricing or availability. Neither concept exists here.
+- The application needs an ingredient catalog. That belongs to `nanasmadu-laravel`.
 
-## Instalasi
+## Sources
 
-Crate tersedia di crates.io:
-
-```toml
-[dependencies]
-pisangambon-laravel = "0.1"
-```
-
-Daftarkan `PisangambonServiceProvider` seperti di `docs/installation.md`.
+- `src/lib.rs:1-52` — crate documentation, modules, re-exports.
+- `src/models/*.rs` — the three tables.
+- `src/services/recipes/*.rs` — every operation.
+- `src/support/*.rs` — normalization, arithmetic, conversion, input types.
+- `src/integration.rs:1-49` — typed-ID surface for consumer packages.
+- `src/error.rs:1-93` — error contract.
+- `database/migrations/2027_01_10_000300_pisangambon_create_recipe_tables.rs:1-62` — schema.
+- `tests/recipes.rs:23-292`, `tests/integration.rs:20-58` — behavior evidence.
