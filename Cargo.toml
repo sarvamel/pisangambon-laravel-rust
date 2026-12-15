@@ -1,6 +1,6 @@
 [package]
 name = "pisangambon-laravel"
-version = "0.1.2"
+version = "0.1.8"
 edition = "2024"
 rust-version = "1.99"
 description = "Recipes, recipe lines, and ingredient requirement explosion for Laravel for Rust."
@@ -42,8 +42,8 @@ workspace = true
 laravel-rust = { version = "0.3.0", default-features = false, features = ["database"] }
 serde = { version = "1", features = ["derive"] }
 thiserror = "2"
-nanasmadu-laravel = "0.1.2"
-sawomatang-laravel = "0.1.0"
+nanasmadu-laravel = "0.1.8"
+sawomatang-laravel = "0.1.8"
 
 # Applications choose their own driver. These features only let this crate
 # build on its own, for `cargo publish` and docs.rs.
