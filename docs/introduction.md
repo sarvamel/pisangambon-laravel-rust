@@ -4,7 +4,7 @@
 Rust](https://crates.io/crates/laravel-rust), their ingredient lines, and the effects a modifier
 has on those lines, then explodes a recipe into ingredient totals in each item's base unit.
 
-Package `pisangambon-laravel` `0.1.2`, commit `5e41fba`, Rust `1.99`, analyzed `2026-12-14`.
+Package `pisangambon-laravel` `0.1.8`, commit `5e41fba`, Rust `1.99`, analyzed `2026-12-14`.
 
 ## Who this is for
 
